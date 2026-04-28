@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام الحجر وسلامة الغذاء الذكي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --success: #4cc9f0;
+            --danger: #f72585;
+            --warning: #ff9f1c;
+            --bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-main: #2b2d42;
+            --text-muted: #8d99ae;
+        }
+
+        * { box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            background-color: var(--bg);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        .container { max-width: 1100px; margin: 0 auto; }
+
+        header { text-align: center; margin-bottom: 40px; }
+        header h1 { color: var(--primary); font-weight: 700; font-size: 2.2rem; margin-bottom: 5px; }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(0,0,0,0.02);
+        }
+
+        h2 { font-size: 1.3rem; color: var(--secondary); margin-top: 0; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+
+        .grid-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+
+        .form-group { display: flex; flex-direction: column; gap: 8px; }
+
+        label { font-weight: 500; font-size: 0.9rem; color: var(--text-main); }
+
+        input, select {
+            padding: 12px;
+            border: 1.5px solid #edf2f4;
+            border-radius: 10px;
+            background: #fbfbfb;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.1);
+        }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin: 20px 0; }
+        .stat-item { padding: 20px; border-radius: 12px; text-align: center; color: white; }
+        .stat-item.blue { background: linear-gradient(135deg, #4361ee, #4cc9f0); }
+        .stat-item.green { background: linear-gradient(135deg, #2ecc71, #27ae60); }
+        .stat-item.orange { background: linear-gradient(135deg, #e67e22, #d35400); }
+        .stat-val { font-size: 1.8rem; font-weight: 700; display: block; }
+
+        .table-container { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { background: #f8f9fa; color: var(--text-muted); padding: 15px; font-size: 0.85rem; border-bottom: 2px solid #edf2f4; }
+        td { padding: 10px 8px; border-bottom: 1px solid #edf2f4; text-align: center; }
+        
+        /* تنسيق صف الإجمالي */
+        .total-row { background-color: #f1f3f5; font-weight: bold; }
+
+        .btn-group { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; justify-content: center; }
+
+        button {
+            padding: 12px 24px; border: none; border-radius: 10px; cursor: pointer;
+            font-weight: 600; transition: all 0.3s ease; display: flex; align-items: center; gap: 8px;
+        }
+
+        .btn-add { background: var(--primary); color: white; }
+        .btn-save { background: var(--success); color: white; }
+        .btn-print { background: #2b2d42; color: white; }
+        .btn-delete-row { background: #ffe5ec; color: var(--danger); padding: 8px; }
+
+        button:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+
+        #alert {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+            z-index: 1000; padding: 15px 30px; border-radius: 12px; display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div id="alert"></div>
+
+<div class="container">
+    <header>
+        <h1>قسم الحجر وسلامة الغذاء المدينة اللوجستيه صحار</h1>
+        <p style="color: var(--text-muted)">نظام إدارة الشحنات وتوثيق البيانات</p>
+    </header>
+
+    <div class="card">
+        <h2>📋 معلومات الشحنة</h2>
+        <div class="grid-inputs">
+            <div class="form-group"><label>مكتب التخليص</label><input id="office" type="text"></div>
+            <div class="form-group"><label>اسم المصدر</label><input id="exporter" type="text"></div>
+            <div class="form-group"><label>هاتف المصدر</label><input id="exporterPhone" type="tel" placeholder="00968XXXXXXX"></div>
+            <div class="form-group"><label>اسم المستورد</label><input id="importer" type="text"></div>
+            <div class="form-group"><label>رقم المركبة</label><input id="car" type="text"></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>⚖️ إدارة الأوزان</h2>
+        <div class="grid-inputs">
+            <div class="form-group"><label>الوزن الفارغ (كجم)</label><input id="emptyWeight" type="number" oninput="calcNet()"></div>
+            <div class="form-group"><label>الوزن الكلي (كجم)</label><input id="totalWeight" type="number" oninput="calcNet()"></div>
+        </div>
+        <div class="stats-grid">
+            <div class="stat-item blue"><span class="stat-label">الوزن الصافي</span><span id="netWeight" class="stat-val">0</span></div>
+            <div class="stat-item green"><span class="stat-label">المستخدم</span><span id="usedWeight" class="stat-val">0</span></div>
+            <div class="stat-item orange"><span class="stat-label">المتبقي</span><span id="remainingWeight" class="stat-val">0</span></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2>📦 تفاصيل الأصناف</h2>
+            <button onclick="addItem()" class="btn-add">➕ إضافة صنف</button>
+        </div>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr><th>#</th><th>الصنف</th><th>الوزن</th><th>الكراتين</th><th>الحرارة</th><th>الإنتاج</th><th>الانتهاء</th><th></th></tr>
+                </thead>
+                <tbody id="itemsBody"></tbody>
+                <tfoot>
+                    <tr class="total-row">
+                        <td colspan="2">إجمالي الشحنة</td>
+                        <td id="totalItemsWeight">0</td>
+                        <td id="totalItemsBoxes">0</td>
+                        <td colspan="4"></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <div class="btn-group">
+        <button onclick="saveData()" class="btn-save">💾 حفظ البيانات</button>
+        <button onclick="loadData()" class="btn-add">📂 استرجاع البيانات</button>
+        <button onclick="printForm()" class="btn-print">🖨️ طباعة المستند</button>
+        <button onclick="clearForm()" style="background: #eee;">🗑️ مسح الكل</button>
+    </div>
+</div>
+
+<script>
+    let net = 0;
+
+    function calcNet() {
+        let empty = parseFloat(document.getElementById("emptyWeight").value) || 0;
+        let total = parseFloat(document.getElementById("totalWeight").value) || 0;
+        net = Math.max(0, total - empty);
+        document.getElementById("netWeight").innerText = net.toLocaleString() + ' كجم';
+        updateStats();
+    }
+
+    function addItem(savedItem = null) {
+        let tbody = document.getElementById("itemsBody");
+        let row = tbody.insertRow();
+        row.innerHTML = `
+            <td style="color: #999">${tbody.rows.length}</td>
+            <td><input type="text" class="item-name" style="width:120px" value="${savedItem?.name || ''}"></td>
+            <td><input type="number" class="item-weight" oninput="updateStats()" style="width:80px" value="${savedItem?.weight || ''}"></td>
+            <td><input type="number" class="item-boxes" oninput="updateStats()" style="width:70px" value="${savedItem?.boxes || ''}"></td>
+            <td>
+                <select class="item-temp">
+                    <option value="غرفة" ${savedItem?.temp === 'غرفة' ? 'selected' : ''}>غرفة</option>
+                    <option value="مبرد" ${savedItem?.temp === 'مبرد' ? 'selected' : ''}>مبرد</option>
+                    <option value="مجمد" ${savedItem?.temp === 'مجمد' ? 'selected' : ''}>مجمد</option>
+                </select>
+            </td>
+            <td><input type="date" class="item-prod-date" value="${savedItem?.prodDate || ''}"></td>
+            <td><input type="date" class="item-exp-date" value="${savedItem?.expDate || ''}"></td>
+            <td><button onclick="this.closest('tr').remove(); updateRowNumbers(); updateStats();" class="btn-delete-row">🗑️</button></td>
+        `;
+        updateStats();
+    }
+
+    function updateRowNumbers() {
+        document.querySelectorAll("#itemsBody tr").forEach((row, i) => row.cells[0].innerText = i + 1);
+    }
+
+    function updateStats() {
+        let usedWeight = 0;
+        let usedBoxes = 0;
+        
+        document.querySelectorAll(".item-weight").forEach(input => usedWeight += parseFloat(input.value) || 0);
+        document.querySelectorAll(".item-boxes").forEach(input => usedBoxes += parseFloat(input.value) || 0);
+        
+        let remaining = net - usedWeight;
+        
+        document.getElementById("usedWeight").innerText = usedWeight.toLocaleString() + ' كجم';
+        document.getElementById("remainingWeight").innerText = remaining.toLocaleString() + ' كجم';
+        
+        document.getElementById("totalItemsWeight").innerText = usedWeight.toLocaleString() + ' كجم';
+        document.getElementById("totalItemsBoxes").innerText = usedBoxes.toLocaleString();
+        
+        document.getElementById("remainingWeight").parentElement.style.background = remaining < 0 ? 'linear-gradient(135deg, #f72585, #ff4d6d)' : 'linear-gradient(135deg, #e67e22, #d35400)';
+    }
+
+    function saveData() {
+        let items = [];
+        document.querySelectorAll("#itemsBody tr").forEach(row => {
+            items.push({
+                name: row.querySelector('.item-name').value,
+                weight: row.querySelector('.item-weight').value,
+                boxes: row.querySelector('.item-boxes').value,
+                temp: row.querySelector('.item-temp').value,
+                prodDate: row.querySelector('.item-prod-date').value,
+                expDate: row.querySelector('.item-exp-date').value
+            });
+        });
+        localStorage.setItem("safety_app_data", JSON.stringify({
+            main: {
+                office: document.getElementById("office").value,
+                exporter: document.getElementById("exporter").value,
+                exporterPhone: document.getElementById("exporterPhone").value,
+                importer: document.getElementById("importer").value,
+                car: document.getElementById("car").value,
+                empty: document.getElementById("emptyWeight").value,
+                total: document.getElementById("totalWeight").value
+            },
+            items: items
+        }));
+        showAlert("✅ تم الحفظ بنجاح", "success");
+    }
+
+    function loadData() {
+        let data = JSON.parse(localStorage.getItem("safety_app_data"));
+        if(!data) return showAlert("❌ لا توجد بيانات", "error");
+        document.getElementById("office").value = data.main.office;
+        document.getElementById("exporter").value = data.main.exporter;
+        document.getElementById("exporterPhone").value = data.main.exporterPhone || "";
+        document.getElementById("importer").value = data.main.importer;
+        document.getElementById("car").value = data.main.car;
+        document.getElementById("emptyWeight").value = data.main.empty;
+        document.getElementById("totalWeight").value = data.main.total;
+        calcNet();
+        document.getElementById("itemsBody").innerHTML = "";
+        data.items.forEach(item => addItem(item));
+        showAlert("📂 تم استرجاع البيانات", "success");
+    }
+
+    function showAlert(msg, type) {
+        let alertDiv = document.getElementById("alert");
+        alertDiv.innerText = msg;
+        alertDiv.style.background = type === 'success' ? '#4cc9f0' : '#f72585';
+        alertDiv.style.color = 'white';
+        alertDiv.style.display = "block";
+        setTimeout(() => alertDiv.style.display = "none", 3000);
+    }
+
+    function clearForm() { if(confirm("مسح الكل؟")) { localStorage.removeItem("safety_app_data"); location.reload(); } }
+
+    function printForm() {
+        const data = {
+            office: document.getElementById("office").value || "---",
+            exporter: document.getElementById("exporter").value || "---",
+            exporterPhone: document.getElementById("exporterPhone").value || "---",
+            importer: document.getElementById("importer").value || "---",
+            car: document.getElementById("car").value || "---",
+            empty: document.getElementById("emptyWeight").value || "0",
+            total: document.getElementById("totalWeight").value || "0",
+            net: document.getElementById("netWeight").innerText,
+            totalW: document.getElementById("totalItemsWeight").innerText,
+            totalB: document.getElementById("totalItemsBoxes").innerText
+        };
+
+        let rowsHtml = "";
+        document.querySelectorAll("#itemsBody tr").forEach(row => {
+            rowsHtml += `<tr>
+                <td>${row.cells[0].innerText}</td>
+                <td>${row.querySelector('.item-name').value}</td>
+                <td>${row.querySelector('.item-weight').value} كجم</td>
+                <td>${row.querySelector('.item-boxes').value}</td>
+                <td>${row.querySelector('.item-temp').value}</td>
+                <td>${row.querySelector('.item-prod-date').value}</td>
+                <td>${row.querySelector('.item-exp-date').value}</td>
+            </tr>`;
+        });
+
+        const win = window.open('', '_blank');
+        win.document.write(`
+            <html dir="rtl" lang="ar">
+            <head>
+                <title>مستند شحنة - ${data.car}</title>
+                <style>
+                    @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap');
+                    body { font-family: 'Tajawal', sans-serif; padding: 20px; font-size: 13px; color: #333; }
+                    .header { text-align: center; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 20px; }
+                    .info-section { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; border: 1px solid #ddd; padding: 15px; border-radius: 5px; }
+                    .weight-table { width: 100%; margin-bottom: 20px; border-collapse: collapse; }
+                    .weight-table td { border: 1px solid #ddd; padding: 8px; text-align: center; background: #f9f9f9; }
+                    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+                    th, td { border: 1px solid #000; padding: 8px; text-align: center; }
+                    th { background: #eee; }
+                    .pledge { margin-top: 30px; border: 1px dashed #000; padding: 15px; font-weight: bold; line-height: 1.8; text-align: center; }
+                    .labs-title { margin-top: 30px; font-weight: bold; text-decoration: underline; }
+                    
+                    /* تنسيق جدول المختبر الجديد */
+                    .lab-usage-table { width: 100%; margin-top: 15px; border: 2px solid #000; background: #fff; }
+                    .lab-usage-table td { text-align: right; padding: 10px; border: 1px solid #000; }
+                    .empty-line { display: inline-block; width: 140px; border-bottom: 1px solid #000; height: 15px; vertical-align: bottom; margin-right: 5px; }
+
+                    .footer-grid { display: grid; grid-template-columns: 1fr 1fr; margin-top: 40px; }
+                    .sig-area { text-align: center; }
+                    .sig-box { margin-top: 40px; border-top: 1px solid #000; width: 150px; margin-right: auto; margin-left: auto; }
+                </style>
+            </head>
+            <body>
+                <div class="header">
+                    <h2>وزارة الثروة الزراعية والسمكية وموارد المياه</h2>
+                    <h3>استمارة طلب شهادة صحة نباتية للمنتجات الزراعية</h3>
+                </div>
+
+                <div class="info-section">
+                    <div><strong>مكتب التخليص:</strong> ${data.office}</div>
+                    <div><strong>رقم المركبة:</strong> ${data.car}</div>
+                    <div><strong>المصدر:</strong> ${data.exporter}</div>
+                    <div><strong>هاتف المصدر:</strong> ${data.exporterPhone}</div>
+                    <div><strong>المستورد:</strong> ${data.importer}</div>
+                    <div><strong>التاريخ:</strong> ${new Date().toLocaleDateString('ar-EG')}</div>
+                </div>
+
+                <table class="weight-table">
+                    <tr>
+                        <td><strong>الوزن الكلي:</strong> ${data.total} كجم</td>
+                        <td><strong>الوزن الفارغ:</strong> ${data.empty} كجم</td>
+                        <td style="background:#eee"><strong>الوزن الصافي :</strong> ${data.net}</td>
+                    </tr>
+                </table>
+
+                <table>
+                    <thead>
+                        <tr><th>#</th><th>الصنف</th><th>الوزن</th><th>العدد</th><th>التبريد</th><th>الإنتاج</th><th>الانتهاء</th></tr>
+                    </thead>
+                    <tbody>
+                        ${rowsHtml || '<tr><td colspan="7">لا توجد أصناف</td></tr>'}
+                        <tr style="background:#f2f2f2; font-weight:bold;">
+                            <td colspan="2">إجمالي الشحنة</td>
+                            <td>${data.totalW}</td>
+                            <td>${data.totalB}</td>
+                            <td colspan="3"></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="pledge">
+                   ( أتعهد انا ( المصدر / الناقل / المندوب ) بأن جميع البيانات التي أدليت بها صحيحة وتمثل الشحنة كاملة )
+                </div>
+
+                <div class="labs-title">المختبرات المعتمدة للفحص:</div>
+                <table style="width:100%; margin-top:5px; border:1px solid #000">
+                    <tr>
+                        <td>العالمي</td><td>المتحدة</td><td>الفا</td><td>الجودة</td><td>اطياب</td>
+                    </tr>
+                </table>
+
+                <table class="lab-usage-table">
+                    <tr>
+                        <td colspan="3" style="text-align:center; background:#eee; font-weight:bold;">خاص باستخدام المختبر </td>
+                    </tr>
+                    <tr>
+                        <td>رقم السيل (Seal): <span class="empty-line"></span></td>
+                        <td>وقت سحب العينة: <span class="empty-line"></span></td>
+                        <td>وقت استلام المختبر: <span class="empty-line"></span></td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">وقت الانتهاء من الفحص: <span class="empty-line" style="width:250px"></span></td>
+                        <td>ختم وتوقيع المختبر: <br><br><br></td>
+                    </tr>
+                </table>
+
+                <div class="footer-grid">
+                    <div class="sig-area">
+                        <strong>توقيع المصدر/الناقل</strong>
+                        <div class="sig-box"></div>
+                    </div>
+                    <div class="sig-area">
+                        <strong>ختم وتوقيع المفتش</strong>
+                        <div class="sig-box"></div>
+                    </div>
+                </div>
+            </body>
+            </html>
+        `);
+        win.document.close();
+        setTimeout(() => win.print(), 500);
+    }
+</script>
+</body>
+</html>
